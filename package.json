@@ -10,7 +10,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@atproto/api": "^0.13.21",
+    "@atproto/api": "^0.34.3",
     "dotenv": "^16.4.7",
     "jsdom": "^25.0.1",
     "masto": "^6.10.1",

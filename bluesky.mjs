@@ -2,14 +2,10 @@ import { AtpAgent, RichText, BlobRef, AppBskyFeedDefs } from "@atproto/api";
 
 /**
  * @typedef { import("@atproto/api").Agent } Agent
- * @typedef { import("@atproto/api").AtpAgent } AtpAgent
- * @typedef { import("@atproto/api").RichText } RichText
- * @typedef { import("@atproto/api").BlobRef } BlobRef
- * @typedef { import("@atproto/api").AppBskyFeedPost.Record } Record
+ * @typedef { Parameters<AtpAgent["post"]>[0] } Record agent.post() に渡すレコード。$type と createdAt は agent.post() が補う
  * @typedef { import("@atproto/api").AppBskyEmbedExternal.External } EmbedExternal
  * @typedef { import("@atproto/api").AppBskyEmbedImages.Image } EmbedImage
  * @typedef { import("@atproto/api").ComAtprotoRepoStrongRef.Main } EmbedRecord
- * @typedef { import("@atproto/api").AppBskyFeedDefs } AppBskyFeedDefs
  * @typedef { import("@atproto/api").AppBskyFeedDefs.ThreadViewPost } ThreadViewPost
  *
  * @typedef { import("./typedef.mjs").Post } Post
@@ -18,7 +14,10 @@ import { AtpAgent, RichText, BlobRef, AppBskyFeedDefs } from "@atproto/api";
  * @typedef { import("./typedef.mjs").Command } Command
  */
 
-
+/**
+ * @param { string } text
+ * @param { number } [maxLength]
+ */
 function truncateTextWithUrl(text, maxLength = 285) {
   text = text.trimEnd();
 
@@ -66,7 +65,7 @@ export const bluesky = (dryRun, url, identifier, password) => {
 
   /**
    * richText.detectFacets(agent) の中で、 agent.resolveHandle() が呼ばれる
-   * @type { Agent }
+   * @type { AtpAgent }
    */
   const agent = new AtpAgent({
     service: url,
@@ -90,7 +89,7 @@ export const bluesky = (dryRun, url, identifier, password) => {
    * @param { string } contentType
    */
   const uploadBlob = async (data, contentType) => {
-    const res = await agent.uploadBlob(data, { encoding: contentType });
+    const res = await agent.uploadBlob(new Uint8Array(data), { encoding: contentType });
     return res.data.blob;
   };
 
@@ -169,7 +168,7 @@ export const bluesky = (dryRun, url, identifier, password) => {
    */
   const getEmbedExternal = async (card) => {
     if (card == null) {
-      return null;
+      return undefined;
     }
     /** @type { EmbedExternal } */
     const external = {
@@ -192,7 +191,7 @@ export const bluesky = (dryRun, url, identifier, password) => {
    */
   const getEmbedImages = async (images) => {
     if (images == null) {
-      return null;
+      return undefined;
     }
     /** @type { EmbedImage[] } */
     const embedImages = [];
